@@ -2,51 +2,53 @@
 set -e
 
 echo "======================================="
-echo "     🚀 HATAN Ubuntu Auto Installer"
+echo "     🚀 HATAN Ubuntu Full Installer"
 echo "======================================="
 
-# Prevent any interactive prompts
+pkg update -y
+pkg upgrade -y
+pkg install -y proot wget tar curl git
+
 export DEBIAN_FRONTEND=noninteractive
 export TZ=Asia/Aden
 
-# Update and upgrade system
-echo "[*] Updating and upgrading system..."
-apt-get update -y
-apt-get upgrade -y
+mkdir -p ~/termux-ubuntu
+mkdir -p ~/termux-ubuntu/tmp
+chmod 1777 ~/termux-ubuntu/tmp
+export TMPDIR=~/termux-ubuntu/tmp
 
-# Install essential packages
-echo "[*] Installing essential packages..."
-apt-get install -y git python3 python2 sudo wget curl proot tar
-
-# Prepare directories
-echo "[*] Preparing directories..."
-mkdir -p termux-ubuntu
-
-# Clean old files
-echo "[*] Cleaning up old files..."
 rm -f ubuntu.tar.gz
 
-# Download Ubuntu Focal ARM64 image
 echo "[*] Downloading Ubuntu Focal ARM64..."
 wget -O ubuntu.tar.gz https://cdimage.ubuntu.com/ubuntu-base/releases/20.04.5/release/ubuntu-base-20.04.5-base-arm64.tar.gz
 
-# Extract Ubuntu image
 echo "[*] Extracting Ubuntu image..."
-proot --link2symlink tar -xzf ubuntu.tar.gz -C termux-ubuntu
+proot --link2symlink tar -xzf ubuntu.tar.gz -C ~/termux-ubuntu
 
-# Create start script
 echo "[*] Creating start script..."
-cat > ./start-ubuntu.sh << 'EOF'
+cat > ~/start-ubuntu.sh << 'EOF'
 #!/bin/bash
 unset LD_PRELOAD
-proot -S ./termux-ubuntu /bin/bash
+export TMPDIR=~/termux-ubuntu/tmp
+mkdir -p $TMPDIR
+proot -0 -r ~/termux-ubuntu \
+      -b /dev/ -b /proc/ -b /sys/ -b /data/data/com.termux/files/home \
+      /bin/bash --login -c "/bin/bash"
 EOF
-chmod +x ./start-ubuntu.sh
+chmod +x ~/start-ubuntu.sh
 
-# Copy HATAN BASIC script
-echo "[*] Copying HATAN BASIC script..."
-cp hatanbasic.py termux-ubuntu/
+echo "[*] Installing essential packages inside Ubuntu..."
+~/start-ubuntu.sh << 'END_INSTALL'
+apt update -y
+apt upgrade -y
+apt install -y sudo nano wget curl iproute2 net-tools python3 python2 git
+locale-gen en_US.UTF-8
+END_INSTALL
+
+if [ -f hatanbasic.py ]; then
+    echo "[*] Copying HATAN BASIC script..."
+    cp hatanbasic.py ~/termux-ubuntu/
+fi
 
 echo "[✔] Ubuntu installation complete!"
-echo "[*] Launching Ubuntu environment..."
-./start-ubuntu.sh
+echo "[*] To start Ubuntu, run: ./start-ubuntu.sh"

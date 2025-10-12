@@ -28,15 +28,16 @@ cd "$UBUNTU_DIR"
 echo "[*] Cleaning up old images and files..."
 rm -rf ubuntu-fs ubuntu.tar.gz
 
-# Step 5: Download Ubuntu Focal ARM64 (Corrected URL to fix 404 error)
+# Step 5: Download Ubuntu Focal ARM64 (UPDATED URL)
 TARBALL="ubuntu.tar.gz"
-DOWNLOAD_URL="https://cdimage.ubuntu.com/ubuntu-base/releases/20.04.6/release/ubuntu-base-20.04.6-base-arm64.tar.gz"
+# This URL is more stable and provides the necessary base files.
+DOWNLOAD_URL="https://cloud-images.ubuntu.com/focal/current/focal-server-cloudimg-arm64-wsl.root.tar.gz"
 echo "[*] Downloading Ubuntu Focal ARM64 from stable source..."
 wget -O "$TARBALL" "$DOWNLOAD_URL"
 
 # Check if download succeeded
 if [ $? -ne 0 ]; then
-    echo "❌ ERROR: Download failed. Exiting."
+    echo "❌ ERROR: Download failed. The URL may be dead: $DOWNLOAD_URL"
     exit 1
 fi
 

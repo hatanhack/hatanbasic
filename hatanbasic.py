@@ -10,7 +10,7 @@ def slowprint(s, delay=0.04):
         time.sleep(delay)
 
 def install_package(pkg):
-    result = os.system(f"apt install -y {pkg}")
+    result = os.system(f"pkg install -y {pkg}")
     if result != 0:
         print(f"⚠️ Failed to install {pkg}, skipping...")
 
@@ -19,7 +19,7 @@ def main():
     print("\033[91mHATAN BASIC - Auto Installer\033[0m\n")
 
     slowprint("\033[93m[+] Updating and upgrading system...\033[0m")
-    if os.system("apt update -y && apt upgrade -y") != 0:
+    if os.system("pkg update -y && pkg upgrade -y") != 0:
         print("⚠️ Warning: System update failed, continuing...")
 
     slowprint("\033[93m[+] Installing basic packages...\033[0m")

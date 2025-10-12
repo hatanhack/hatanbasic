@@ -1,5 +1,3 @@
-
-
 هذا المستودع يوفر **مثبت تلقائي لبيئة Ubuntu الوهمية (proot) داخل Termux** مع حزم أساسية مثبتة مسبقًا.  
 المستودع يحتوي على:  
 - `hatanbasic.py` → يقوم بتثبيت وإعداد الحزم الأساسية داخل Ubuntu.  
@@ -11,24 +9,19 @@
 
 انسخ المستودع إلى جهازك داخل Termux:
 
-```bash
 git clone https://github.com/hatanhack/hatanbasic.git
 cd hatanbasic
 
 
 ---
 
-🚀 طريقة التشغيل
+## 🚀 طريقة التشغيل
 
 1. اجعل السكربت قابل للتنفيذ:
-
-
 
 chmod +x install-ubuntu-hatan.sh
 
 2. شغّل السكربت:
-
-
 
 ./install-ubuntu-hatan.sh
 
@@ -41,10 +34,9 @@ chmod +x install-ubuntu-hatan.sh
 تشغيل سكربت hatanbasic.py لتثبيت جميع الحزم المطلوبة.
 
 
-
 ---
 
-📦 الحزم المثبتة
+## 📦 الحزم المثبتة
 
 يقوم سكربت hatanbasic.py بتثبيت الحزم التالية:
 
@@ -55,20 +47,18 @@ chmod +x install-ubuntu-hatan.sh
 أدوات النظام: clang, coreutils, openjdk-17, proot, termux-api
 
 
-
 ---
 
-🔄 التحديثات
+## 🔄 التحديثات
 
 يتم جلب تحديثات بيئة Ubuntu من Neo-Oli/termux-ubuntu.
 
 كل مرة تقوم بتشغيل install-ubuntu-hatan.sh، يقوم بالتحقق من أحدث نسخة وتحديثها تلقائيًا.
 
 
-
 ---
 
-⚠️ المتطلبات
+## ⚠️ المتطلبات
 
 Termux (أحدث إصدار)
 
@@ -77,12 +67,9 @@ Termux (أحدث إصدار)
 اتصال إنترنت مستقر
 
 
-
 ---
 
-👨‍💻 المؤلف
+## 👨‍💻 المؤلف
 
 تم الإنشاء بواسطة HATAN
 تلغرام: @n_co1
-
----

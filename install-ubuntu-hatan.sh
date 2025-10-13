@@ -1,54 +1,64 @@
 #!/bin/bash
-set -e
+# HATAN BASIC Auto Installer + Ubuntu Focal ARM64 for Termux
+# Updated by HATAN
 
-echo "======================================="
-echo "     🚀 HATAN Ubuntu Full Installer"
-echo "======================================="
+# Step 1: Update Termux packages
+echo "[*] Updating Termux packages..."
+pkg update -y && pkg upgrade -y
 
-pkg update -y
-pkg upgrade -y
-pkg install -y proot wget tar curl git
+# Step 2: Install essential packages
+echo "[*] Installing essential packages..."
+pkg install -y git python python2 php ruby perl nano bash curl wget openssl openssh clang nmap w3m dnsutils net-tools coreutils openjdk-17 proot termux-api
 
-export DEBIAN_FRONTEND=noninteractive
-export TZ=Asia/Aden
-
-mkdir -p ~/termux-ubuntu
-mkdir -p ~/termux-ubuntu/tmp
-chmod 1777 ~/termux-ubuntu/tmp
-export TMPDIR=~/termux-ubuntu/tmp
-
-rm -f ubuntu.tar.gz
-
-echo "[*] Downloading Ubuntu Focal ARM64..."
-wget -O ubuntu.tar.gz https://cdimage.ubuntu.com/ubuntu-base/releases/20.04.5/release/ubuntu-base-20.04.5-base-arm64.tar.gz
-
-echo "[*] Extracting Ubuntu image..."
-proot --link2symlink tar -xzf ubuntu.tar.gz -C ~/termux-ubuntu
-
-echo "[*] Creating start script..."
-cat > ~/start-ubuntu.sh << 'EOF'
-#!/bin/bash
-unset LD_PRELOAD
-export TMPDIR=~/termux-ubuntu/tmp
-mkdir -p $TMPDIR
-proot -0 -r ~/termux-ubuntu \
-      -b /dev/ -b /proc/ -b /sys/ -b /data/data/com.termux/files/home \
-      /bin/bash --login -c "/bin/bash"
-EOF
-chmod +x ~/start-ubuntu.sh
-
-echo "[*] Installing essential packages inside Ubuntu..."
-~/start-ubuntu.sh << 'END_INSTALL'
-apt update -y
-apt upgrade -y
-apt install -y sudo nano wget curl iproute2 net-tools python3 python2 git
-locale-gen en_US.UTF-8
-END_INSTALL
-
-if [ -f hatanbasic.py ]; then
-    echo "[*] Copying HATAN BASIC script..."
-    cp hatanbasic.py ~/termux-ubuntu/
+# Step 3: Clone termux-ubuntu repository if it doesn't exist
+UBUNTU_DIR="$HOME/hatanbasic/termux-ubuntu"
+if [ -d "$UBUNTU_DIR" ]; then
+    echo "[*] termux-ubuntu exists, skipping clone."
+else
+    git clone https://github.com/Neo-Oli/termux-ubuntu.git "$UBUNTU_DIR"
 fi
 
-echo "[✔] Ubuntu installation complete!"
-echo "[*] To start Ubuntu, run: ./start-ubuntu.sh"
+cd "$UBUNTU_DIR"
+
+# Step 4: Remove any old Ubuntu images
+rm -rf ubuntu-fs ubuntu.tar.gz
+
+# Step 5: Download Ubuntu Focal ARM64
+TARBALL="ubuntu.tar.gz"
+echo "[*] Downloading Ubuntu Focal ARM64..."
+wget -O "$TARBALL" "https://cloud-images.ubuntu.com/focal/current/ubuntu-20.04-server-cloudimg-arm64-root.tar.gz"
+
+# Step 6: Extract Ubuntu
+mkdir -p ubuntu-fs
+echo "[*] Extracting Ubuntu image..."
+proot --link2symlink tar -xf "$TARBALL" -C ubuntu-fs --exclude='dev'
+echo "nameserver 1.1.1.1" > ubuntu-fs/etc/resolv.conf
+
+# Step 7: Write start script
+BIN="start-ubuntu.sh"
+cat > "$BIN" <<- EOM
+#!/bin/bash
+cd \$(dirname \$0)
+unset LD_PRELOAD
+command="proot"
+command+=" --link2symlink -0 -r ubuntu-fs"
+command+=" -b /dev -b /proc"
+command+=" -w /root"
+command+=" /usr/bin/env -i HOME=/root PATH=/usr/local/sbin:/usr/local/bin:/bin:/usr/bin:/sbin:/usr/sbin TERM=\$TERM LANG=C.UTF-8 /bin/bash --login"
+if [ -n "\$1" ]; then
+    \$command -c "\$@"
+else
+    exec \$command
+fi
+EOM
+
+# Step 8: Make start script executable
+chmod +x "$BIN"
+echo "[✔] Ubuntu installation complete! Launch with ./$BIN"
+
+# Step 9: Run HATAN BASIC inside Ubuntu
+echo "[*] Launching Ubuntu and HATAN BASIC..."
+./start-ubuntu.sh <<'EOF'
+cd /root/hatanbasic
+python3 hatanbasic
+EOF

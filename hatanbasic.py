@@ -1,4 +1,3 @@
-cat > hatanbasic.py << 'EOF'
 #!/usr/bin/env python3
 """
 HATAN BASIC - installer script (Python3)
@@ -7,9 +6,6 @@ Designed to be run inside the Ubuntu proot environment or directly in Termux.
 """
 
 import subprocess
-import sys
-import shutil
-import os
 from pathlib import Path
 
 LOG = Path.home() / 'hatanbasic_install.log'
@@ -51,4 +47,3 @@ if __name__ == '__main__':
                     print(f'Failed to install package: {pkg} — skipping')
 
     print('\nInstallation finished. See log at', LOG)
-EOF
